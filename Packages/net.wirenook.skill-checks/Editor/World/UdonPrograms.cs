@@ -139,8 +139,18 @@ namespace Wirenook.SkillChecks.Editor
         public static void Apply(UdonSharpBehaviour behaviour, string interactionText = null)
         {
             UdonSharpEditorUtility.CopyProxyToUdon(behaviour);
-            if (interactionText != null)
-                UdonSharpEditorUtility.GetBackingUdonBehaviour(behaviour).InteractionText = interactionText;
+            UdonBehaviour backing = UdonSharpEditorUtility.GetBackingUdonBehaviour(behaviour);
+            if (interactionText != null) backing.InteractionText = interactionText;
+
+            // UdonSharp writes the sync method the script declares into the UdonBehaviour on a later
+            // pass over the scene, so a behaviour added in this run would be saved without it and
+            // change again on the next run. Write it now.
+            if (backing.programSource is UdonSharpProgramAsset program)
+            {
+                if (program.behaviourSyncMode == BehaviourSyncMode.Manual) backing.SyncMethod = VRC.SDKBase.Networking.SyncType.Manual;
+                else if (program.behaviourSyncMode == BehaviourSyncMode.Continuous) backing.SyncMethod = VRC.SDKBase.Networking.SyncType.Continuous;
+                else if (program.behaviourSyncMode == BehaviourSyncMode.None) backing.SyncMethod = VRC.SDKBase.Networking.SyncType.None;
+            }
             EditorUtility.SetDirty(behaviour);
         }
     }
