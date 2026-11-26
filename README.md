@@ -13,9 +13,10 @@ avatars:
 - `Runtime/World/` is UdonSharp, for worlds. It compiles only where the
   VRChat Worlds SDK 3.7 or newer is installed, so the package can sit in an
   avatar project without errors.
-- `Editor/Avatar/` is reserved for the avatar side, an animator generator
-  on the same rules. It is not written yet; "For an avatar implementation"
-  below says what it should take from Core.
+- `Editor/Avatar/` is the avatar side: it builds the same `CheckSpec` into
+  an avatar's animator. It compiles only where the Avatars SDK, Modular
+  Avatar, `net.wirenook.assets` and `net.wirenook.world-sync` are all
+  installed. See "On an avatar" below.
 
 It uses VRChat's own tag spellings (`Fire`, `Hot`, `Cold`, `Freezer`,
 `Wet`, `Water`, `Wind`, `Damage`, ..., and the body-part tags every avatar
@@ -23,9 +24,12 @@ carries, `Hand`, `Torso`, `Head`), so any avatar's contacts work on a check
 with no set-up. Where VRChat has no word it adds its own in the same style:
 `Technician`, `GameMaster`. `SkillTags` lists them.
 
-The demonstration is the world in
-[wirenook-world](https://github.com/CassidyPrather/wirenook-world): its
-contact lab, its grill and its puzzle dungeon are all built from this.
+There are two demonstrations. The world in
+[wirenook-world](https://github.com/CassidyPrather/wirenook-world) builds
+its contact lab, its grill and its puzzle dungeon from this. And
+`Prefabs/Wirenook Campfire.prefab` is a drop-in avatar feature made of four
+checks: a campfire to set down in the world, a match to light it with and
+a marshmallow to toast over it.
 
 ## A check
 
@@ -189,33 +193,99 @@ them their selection.
 An avatar that carries matching senders needs none of this. A check cannot
 tell a badge from an avatar's contact from a torch somebody is holding.
 
-## For an avatar implementation
+## On an avatar
 
-An animator cannot run this code, but it can obey the same description.
-Generate from a `CheckSpec`:
+An animator cannot run Core's code, but it can obey the same description.
+`AvatarSkillCheck` (`Editor/Avatar/`) builds a `CheckSpec` into one:
 
-- **`CheckSpec.Groups`** (`TagGroup.Tags`, `Need`, `Mode`): one contact
-  receiver per tag (or one receiver with `advancedParameters` collision-tag
-  bools), and transition conditions that are the group logic. `CountSources`
-  has no animator equivalent; treat it as `CountTags` or refuse it.
-- **`CancelTags`**, **`CompleteTags`**, **`ResetTags`**: more receivers;
-  cancel conditions take precedence over advance conditions, as
-  `SkillClock.Drive` has it.
-- **States**: the four of `SkillClock` (`Idle`, `Advancing`, `Regressing`,
-  `Complete`), with the meanings of `SkillClock.State`.
-- **Clocks**: clip lengths from `CheckSpec.SecondsToFill`,
-  `SecondsToCancel`, `SecondsToDrift` and `SecondsToFade`. A float
-  parameter driven as motion time, or a blend tree scrubbed by it, gives
-  progress.
-- **Ends**: `Latch` is a state with no way out but a reset condition;
-  `ResetAfter` is an exit time on it.
-- **Proximity**: a proximity receiver's value multiplied into the speed, in
-  the steps `SkillClock.ProximityScale` gives.
-- **Loadouts**: `LoadoutRules.Toggle` / `ToggleReplacing` for which menu
-  toggles may be on together; `LoadoutSpec.Selected` for the tags a
-  selection stands for.
-- **Checking it**: `CheckSimulator` runs a check in plain C#. Feed it the
-  contacts an animator test would, and compare.
+```csharp
+var fire = new AvatarCheck("fire", new CheckSpec
+{
+    AdvanceRate = 1f / 2.5f,          // two and a half seconds of fire lights it
+    CancelRate = 1f / 1.2f,
+    IdleRate = -1f / 6f,              // half lit and left alone, it dies back
+    CancelTags = new[] { SkillTags.Water, SkillTags.Wet },
+}.Need(TagGroup.AnyOf(SkillTags.Fire, SkillTags.Hot)))
+{
+    Sync = true,                                        // one synced bit: is it alight
+    EmptyWhile = stowed => stowed.IfFalse("WN/Campfire"), // put away, it is out
+    Look = clip => { /* one second of curves: what 0 to 1 looks like */ },
+};
+
+AvatarSkillCheck.Receiver(holder, fire, radius: 0.26f); // where it is touched
+AvatarSkillCheck.Layers(fx, fire);                      // a ControllerBuilder from net.wirenook.assets
+FeaturePrefab.Parameters(root, AvatarSkillCheck.Parameters(fire).ToArray());
+```
+
+What it makes:
+
+- **A receiver** that says which of the check's tags touch it: VRChat
+  keeps a value for each tag beside the receiver's own
+  (`{parameter}_CollisionTag_{tag}`). Every viewer's client evaluates it
+  for itself.
+- **A Senses layer**: one blend tree that adds up, for each group, how
+  many of its tags are present, and likewise the cancelling tags and the
+  master keys. A signal is another check's progress read through a small
+  blend tree, and counts like a tag.
+- **A Drive layer** that decides from those sums what the contacts ask
+  for, as `SkillClock.Drive` does, and holds the rate that goes with it in
+  a parameter.
+- **A layer named after the check** that plays the one-second `Look` at
+  that rate, forwards, backwards or not at all, and rests at either end.
+  The check's progress is a parameter (`fire.Progress`) that other layers
+  may read: the campfire's sounds and smoke are ordinary layers that do.
+- **A Keys layer** when the check has master keys: a key acts once, as it
+  enters.
+
+**Syncing.** Each client works a check out from the contacts it sees,
+which agrees while people stand together and costs nothing. `Sync` spends
+one bit on whether the check is full as the wearer sees it: the wearer's
+copy decides that, and everyone else's follows it there and back. It is
+for whoever arrives later or stood too far away to be shown the contacts.
+
+**What an avatar cannot do that a world can:**
+
+- Count who brought a tag. A group that counts sources is refused unless
+  it needs one.
+- Start anywhere but empty.
+- Notice a second master key while a first is still touching.
+- Round proximity to steps. It has no need to: nothing is sent.
+- Re-choose its drift when a contact that settles nothing comes or goes:
+  a full check left to fade goes on at its complete rate until something
+  satisfies or cancels it.
+- Be exact to the frame. A sum, a decision and a rate each take a frame
+  to pass on, so an avatar's check runs three or four frames behind a
+  world's, and a check that waits on another two or three more.
+
+`AvatarCheck.Hears` lets a second stage of the same thing listen through
+the first one's receiver.
+
+### The campfire
+
+`SkillChecksBuild` generates `Prefabs/Wirenook Campfire.prefab`, which
+adds a Campfire folder to the menu:
+
+- **Campfire** sets a fire down in front of the wearer, where it stays
+  for everyone (`net.wirenook.world-sync`). It catches from anything
+  tagged `Fire` or `Hot` held among its logs for two and a half seconds,
+  dies back if it is left half lit, and is put out by `Water` or `Wet`.
+  Alight, its heart is `Fire` and `Hot` itself.
+- **Match** puts a lit match in the right hand: `Fire` and `Hot`.
+- **Marshmallow** puts a toasting stick in the left hand. The marshmallow
+  toasts in five seconds at the heart of a fire and four times as slowly
+  at its edge, and chimes when it is golden. From then on the same heat
+  burns it: a second check that waits on the first. A head eats it,
+  anybody's, and there is a fresh one on the stick. It is tagged
+  `ConsumableFood`.
+
+Nothing in it knows the other two are there. Another avatar's lighter
+lights this fire, a world's bucket puts it out, and the fire toasts
+whatever else listens for heat.
+
+It costs 72 synced bits (66 of them the fire's place in the world), one
+mesh and one material slot for the fire, which is a one-piece prop
+(`OnePieceProp` in `net.wirenook.assets`), and three contact receivers. PC
+only.
 
 ## Commands
 
@@ -227,6 +297,13 @@ scripts/check-meta.sh && scripts/check-manifests.py && scripts/format.sh --check
 The UdonSharp side is compiled and play-tested from the world project
 (`wirenook-world`: `scripts/world.sh all`), which references this package
 in place.
+
+The avatar side is compiled, generated and tried from an avatar project
+that references the package the same way (`cass-avatar`). In its editor,
+under `Tools > Wirenook > Skill Checks`: **Rebuild** regenerates the
+campfire, and **Try the avatar side** runs `AvatarCheckTrial`. The props
+are built by `blender/build_props.py`; `blender/README.md` has their
+contract.
 
 ## What was verified, and how
 
@@ -246,6 +323,21 @@ in place.
   (0.2 at the centre, 0.12 further out); a tippable target resetting itself;
   the kiosk's limits and the badge's tags on ClientSim's player object.
 
+- **The avatar side**: `AvatarCheckTrial` plays the same contacts through
+  an animator built by `AvatarSkillCheck` and through `CheckSimulator`,
+  on frames of uneven length, and compares their progress: advance, drift
+  and cancel; two tags of three; a latch, both master keys and a latch
+  timing out; a key that toggles; proximity; one check waiting on another;
+  the campfire's own marshmallow rules. They stay within 0.035 of each
+  other, allowing the animator the frames it runs behind. It also checks
+  that a viewer's copy of a synced check waits for the wearer's bit and
+  follows it. Unity's own animator does the avatar's part, in the editor.
+- **The campfire**: built onto an avatar (`wirenook-bot` in `cass-avatar`,
+  through Modular Avatar and Avatar Optimizer) and played there by a
+  script that sets what the receivers would: the fire catching, burning,
+  doused and smoking, and the marshmallow through all five of its looks,
+  eaten and fresh again, each looked at in a picture.
+
 ## What was not
 
 - Nothing has run in the VRChat client. Avatars' contacts, real network
@@ -255,10 +347,14 @@ in place.
   with an owner and a non-owner at once.
 - `SkillAnimator`, `SkillRelay` and `followToucher` compile and are not
   exercised by any test.
-- The package has not been opened in an avatar project. In one, the
-  `Runtime/World` and `Editor/World` assemblies are skipped, but their
-  program assets (`.asset` files beside the scripts) will import as assets
-  whose script is missing. That is expected to be harmless and is untested.
+- On an avatar, everything VRChat does itself: that a receiver writes its
+  per-tag values into parameters an animator declares as floats, which the
+  whole design rests on; that it still writes them for a receiver that
+  reports proximity; the wearer's parameter driver and the synced bit;
+  sounds; and the campfire staying where it is put.
+- In an avatar project the world side's program assets (`.asset` files
+  beside the scripts in `Runtime/World`) import as assets whose script is
+  missing. That has been harmless.
 
 ## Legal
 
