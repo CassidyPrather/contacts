@@ -167,6 +167,7 @@ namespace Wirenook.SkillChecks
         {
             if (!Networking.IsOwner(gameObject)) return;
             Ready();
+            Signals();
             double now = Networking.GetServerTimeInSeconds();
             if (latch) Send(now, 1f, 0f, true);
             else Send(now, 1f, RateFrom(1f, false), false);
@@ -176,6 +177,9 @@ namespace Wirenook.SkillChecks
         {
             if (!Networking.IsOwner(gameObject)) return;
             Ready();
+            // Look at the other checks first: when a lever resets a door and what the door waits
+            // for in one go, the door must not start from what they were a frame ago.
+            Signals();
             float start = SkillClock.Clamp01(startProgress);
             Send(Networking.GetServerTimeInSeconds(), start, RateFrom(start, false), false);
         }
@@ -282,15 +286,7 @@ namespace Wirenook.SkillChecks
             double now = Networking.GetServerTimeInSeconds();
             bool look = false;
 
-            // Signals: other checks moving into or out of their ranges.
-            for (int s = 0; s < _signalOn.Length; s++)
-            {
-                SkillCheck source = signalSources[s];
-                bool on = source != null && SkillRules.InRange(source.GetProgress(), signalMin[s], signalMax[s]);
-                if (on == _signalOn[s]) continue;
-                _signalOn[s] = on;
-                look = true;
-            }
+            if (Signals()) look = true;
 
             float time = Time.time;
             if (proximityWeight > 0f && _count > 0 && time >= _nextProximity)
@@ -313,6 +309,21 @@ namespace Wirenook.SkillChecks
             if (_latched && resetAfter > 0f && now - _stamp >= resetAfter) look = true;
 
             if (look) Evaluate(now, false);
+        }
+
+        /// <summary>Reads the other checks this one takes signals from. True if any moved into or out of its range.</summary>
+        private bool Signals()
+        {
+            bool changed = false;
+            for (int s = 0; s < _signalOn.Length; s++)
+            {
+                SkillCheck source = signalSources[s];
+                bool on = source != null && SkillRules.InRange(source.GetProgress(), signalMin[s], signalMax[s]);
+                if (on == _signalOn[s]) continue;
+                _signalOn[s] = on;
+                changed = true;
+            }
+            return changed;
         }
 
         /// <summary>The nearest contact that counts towards a group sets the pace of advancing.</summary>
