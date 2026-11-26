@@ -1,0 +1,388 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7701775688347763523
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8503380429678943818}
+  - component: {fileID: 3750974498125004953}
+  - component: {fileID: 2731351049337408930}
+  m_Layer: 0
+  m_Name: Wirenook Contacts
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8503380429678943818
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7701775688347763523}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 393295537183908812}
+  - {fileID: 3836186059800431596}
+  - {fileID: 4903278643527386071}
+  - {fileID: 6467374011006041563}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3750974498125004953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7701775688347763523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ef83cb0c23d4d7c9d41021e544a1978, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _modularAvatarVersionTag:
+    UpdatedAtVersion: 1.18.7
+    MinimumVersion: 1.18.0
+  menuToAppend: {fileID: 0}
+  installTargetMenu: {fileID: 0}
+--- !u!114 &2731351049337408930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7701775688347763523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b29d45007c5493d926d2cd45a489529, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _modularAvatarVersionTag:
+    UpdatedAtVersion: 1.18.7
+    MinimumVersion: 1.18.0
+  Control:
+    name: Contacts
+    icon: {fileID: 2800000, guid: 3ac87f0f824df8c44a87bad0ce9db5c3, type: 3}
+    type: 103
+    parameter:
+      name: 
+    value: 1
+    style: 0
+    subMenu: {fileID: 0}
+    subParameters: []
+    labels: []
+  MenuSource: 1
+  menuSource_otherObjectChildren: {fileID: 0}
+  isSynced: 1
+  isSaved: 0
+  isDefault: 0
+  automaticValue: 0
+  label: Contacts
+--- !u!1001 &5840164108019322357
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8503380429678943818}
+    m_Modifications:
+    - target: {fileID: 3615819300122668819, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_Name
+      value: Wirenook Burning Shield
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 733067693082219465, guid: 0925146e75750f34889540a01d89d783, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0925146e75750f34889540a01d89d783, type: 3}
+--- !u!4 &3836186059800431596 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7219464494828717593, guid: 0925146e75750f34889540a01d89d783,
+    type: 3}
+  m_PrefabInstance: {fileID: 5840164108019322357}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6214277545311035999
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8503380429678943818}
+    m_Modifications:
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187100850349480470, guid: 4a88434069c85ef429c5eb6bcdc605de,
+        type: 3}
+      propertyPath: m_Name
+      value: Wirenook Contact Tester
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 7505164922161908252, guid: 4a88434069c85ef429c5eb6bcdc605de, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4a88434069c85ef429c5eb6bcdc605de, type: 3}
+--- !u!4 &393295537183908812 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6001267185977426323, guid: 4a88434069c85ef429c5eb6bcdc605de,
+    type: 3}
+  m_PrefabInstance: {fileID: 6214277545311035999}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &7645303428886094960
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8503380429678943818}
+    m_Modifications:
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7816798032545146045, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+        type: 3}
+      propertyPath: m_Name
+      value: Wirenook Target Range
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4875087756074711897, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab, type: 3}
+--- !u!4 &4903278643527386071 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3319824747660928935, guid: 468bc1ce0e61ea94aa0cf5d29321d9ab,
+    type: 3}
+  m_PrefabInstance: {fileID: 7645303428886094960}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8365572735171007111
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8503380429678943818}
+    m_Modifications:
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8015484896976578988, guid: ee87941e323e78e49be6806061721f78,
+        type: 3}
+      propertyPath: m_Name
+      value: Wirenook Contact Reactions
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ee87941e323e78e49be6806061721f78, type: 3}
+--- !u!4 &6467374011006041563 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3303608518750515036, guid: ee87941e323e78e49be6806061721f78,
+    type: 3}
+  m_PrefabInstance: {fileID: 8365572735171007111}
+  m_PrefabAsset: {fileID: 0}

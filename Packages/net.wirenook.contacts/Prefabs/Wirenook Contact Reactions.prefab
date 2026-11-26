@@ -80,6 +80,7 @@ GameObject:
   - component: {fileID: 3743489262492634680}
   - component: {fileID: 7131556752228506646}
   - component: {fileID: 5737397944587087821}
+  - component: {fileID: 2780803052086976015}
   m_Layer: 0
   m_Name: SFX
   m_TagString: Untagged
@@ -216,6 +217,18 @@ MonoBehaviour:
   VolumetricRadius: 0
   EnableSpatialization: 1
   UseAudioSourceVolumeCurve: 0
+--- !u!114 &2780803052086976015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464831040117540248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bf860201cc272b4b89376bddab05b20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &2940175795575409538
 GameObject:
   m_ObjectHideFlags: 0
@@ -912,8 +925,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: contact-reactions
   label: Reactions to contact traits
-  icon: {fileID: 0}
-  summaryIcon: {fileID: 0}
+  icon: {fileID: 2800000, guid: 3ac87f0f824df8c44a87bad0ce9db5c3, type: 3}
+  summaryIcon: {fileID: 2800000, guid: 3ac87f0f824df8c44a87bad0ce9db5c3, type: 3}
   tag: contact reactions
   tagPriority: 22
   joinAvatarMesh: 1
