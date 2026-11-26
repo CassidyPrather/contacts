@@ -1,0 +1,21 @@
+{
+    "name": "Wirenook.Contacts.Editor",
+    "rootNamespace": "Wirenook.Contacts.Editor",
+    "references": [
+        "Wirenook.Assets.Runtime",
+        "Wirenook.Assets.Editor",
+        "nadena.dev.modular-avatar.core",
+        "Wirenook.WorldSync.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,20 @@
+{
+  "name": "net.wirenook.contacts",
+  "displayName": "Wirenook Contacts",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "VRChat's standard contact tags, put to use on an avatar: a tester that emits each of them and launches things, reactions to being touched by them, a shield that burns and targets to set down.",
+  "author": {
+    "name": "Cassidy Prather",
+    "email": "cassidy@wirenook.net",
+    "url": "https://wirenook.net"
+  },
+  "license": "AGPL-3.0-or-later",
+  "vpmDependencies": {
+    "com.vrchat.avatars": "^3.10.6",
+    "nadena.dev.modular-avatar": "^1.18.7",
+    "net.wirenook.assets": "^0.1.0",
+    "net.wirenook.world-sync": "^0.1.0"
+  },
+  "url": "https://github.com/CassidyPrather/contacts"
+}
