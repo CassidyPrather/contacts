@@ -344,6 +344,18 @@ receiver carries at most 16 collision tags. A contact that only its
 wearer's client can see (a local-only sender) does not count unless that
 client owns the check.
 
+#### A course of shapes
+
+`ShapeCourse.Build` (`Editor/ShapeCourse/`, namespace
+`Wirenook.ShapeCollector.World.Editor`) builds a collect-the-shapes course
+into a scene: shapes to be taken in order by touching them, only the next
+one on show, and a gate that opens after the last. It has no behaviour of
+its own: each shape is a latched check that needs a body contact and the
+shape before it complete, so the course is synced and right for late
+joiners the way every check is. It is the world's counterpart of the shape
+collector an avatar lays out from its menu (`net.wirenook.party-tricks`),
+and the wirenook.net world's course is built by it.
+
 #### Loadouts
 
 For players whose avatar has no contacts of the right kind. A kiosk offers
