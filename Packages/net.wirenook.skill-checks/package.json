@@ -1,0 +1,17 @@
+{
+  "name": "net.wirenook.skill-checks",
+  "displayName": "Wirenook Skill Checks",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Contact- and time-based checks for VRChat: something with the right tags touches a thing for long enough and it happens. One set of rules for worlds (UdonSharp) and avatars.",
+  "author": {
+    "name": "Cassidy Prather",
+    "email": "cassidy@wirenook.net",
+    "url": "https://wirenook.net"
+  },
+  "license": "AGPL-3.0-or-later",
+  "vpmDependencies": {
+    "com.vrchat.base": "^3.10.6"
+  },
+  "url": "https://github.com/CassidyPrather/skill-checks"
+}
