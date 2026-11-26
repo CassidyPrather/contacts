@@ -13,5 +13,7 @@
   "vpmDependencies": {
     "com.vrchat.base": "^3.10.6"
   },
-  "url": "https://github.com/CassidyPrather/contacts"
+  "url": "https://github.com/CassidyPrather/contacts",
+  "documentationUrl": "https://github.com/CassidyPrather/contacts#readme",
+  "changelogUrl": "https://github.com/CassidyPrather/contacts/releases"
 }
