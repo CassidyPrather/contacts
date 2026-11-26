@@ -70,3 +70,11 @@ __pycache__/
 
 # Blender's automatic backups
 *.blend1
+
+# What ClientSim remembers of a play session (player data, player objects)
+/ClientSimStorage/
+
+# Holds one thing here: a reference to the XR settings asset the VRChat SDK creates inside its
+# own (ignored) package folder, under a GUID made up on each machine. Unity writes the file anew
+# when it is missing; the SDK builds the open scene, so the scene list in it is not used.
+/ProjectSettings/EditorBuildSettings.asset

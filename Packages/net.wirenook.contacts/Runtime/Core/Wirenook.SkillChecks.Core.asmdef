@@ -1,0 +1,14 @@
+{
+    "name": "Wirenook.SkillChecks.Core",
+    "rootNamespace": "Wirenook.SkillChecks",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

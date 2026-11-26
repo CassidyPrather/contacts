@@ -1,0 +1,26 @@
+{
+    "name": "Wirenook.SkillChecks.World",
+    "rootNamespace": "Wirenook.SkillChecks",
+    "references": [
+        "Wirenook.SkillChecks.Core",
+        "UdonSharp.Runtime",
+        "VRC.Udon"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "WIRENOOK_VRC_WORLDS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.worlds",
+            "expression": "3.7.0",
+            "define": "WIRENOOK_VRC_WORLDS"
+        }
+    ],
+    "noEngineReferences": false
+}
