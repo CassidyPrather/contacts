@@ -37,14 +37,14 @@ without the two having met. This package uses all nineteen of those:
 
 | Tag | Emitted by | Reacted to by |
 | --- | --- | --- |
-| `Fire`, `Hot` | Tester, fire head | Reactions (HOT!, toasty), shield (burns) |
+| `Fire`, `Hot` | Tester, fire head | Reactions (flares orange, toasty), shield (burns) |
 | `Cold`, `Freezer` | Tester, ice head | Reactions (BRR, frosty) |
 | `Water`, `Wet` | Tester, water head; the floater | Reactions (SPLASH, soaked), shield (washes clean) |
 | `Wind` | Tester, wind head | Reactions (WHOOSH) |
-| `Damage`, `DamageBlunt` | Tester, glove head; the lob | Reactions (BONK), shield (clonk), targets |
-| `Damage`, `DamageSharp` | Tester, pointy head; the dart | Reactions (POKE!), shield, targets |
+| `Damage`, `DamageBlunt` | Tester, glove head; the lob | Reactions (a bright flash), shield (clonk), targets |
+| `Damage`, `DamageSharp` | Tester, pointy head; the dart | Reactions (a red flash), shield, targets |
 | `Weapon` | Tester, glove and pointy heads | Reactions (OUCH), shield, targets |
-| `Projectile` | The dart, the floater, the lob | Reactions (OUCH), shield, targets |
+| `Projectile` | The dart, the floater, the lob | Reactions (blinks red), shield, targets |
 | `Shield` | The shield | |
 | `Ammunition` | The pouch | The tester's hopper |
 | `Consumable`, `ConsumableFood` | Tester, snack head | Reactions (YUM) |
@@ -64,7 +64,7 @@ can clone to try both halves of every test.
 
 | Prefab | What it does | Synced bits | Rank cost |
 | --- | --- | --- | --- |
-| `Wirenook Contact Reactions` | A comic burst with a word beside your head, and a sound, when something with one of the traits touches you. Heat, cold and water stick as a badge until another undoes them. | 0 | 2 contacts, 1 audio source, about 1,300 triangles |
+| `Wirenook Contact Reactions` | What happens to you when something with one of the traits touches you, with a sound: heat flares you orange, cold turns you towards ice, water darkens you, a blow flashes you, dye splashes you. Heat, cold, water and dye stick, as a colour you keep, until another undoes them. Wind, food and a brush put up a word. | 0 | 2 contacts, 1 audio source, about 1,300 triangles |
 | `Wirenook Contact Tester` | A hand tool with nine heads, each emitting one trait by touch, that also fires a dart, a floater and a lob from a hopper of six. With a pouch of ammunition for your hip. | 26 | 16 contacts, 1 raycast, 6 constraints, 4 meshes with a material slot each, 1 audio source |
 | `Wirenook Burning Shield` | A wooden shield on the back of your left hand that chars under fire, burns to ash and grows back, washes clean under water and clonks when struck. | 1 | 2 contacts, 1 audio source |
 | `Wirenook Target Range` | A stand to leave in the world, with a bullseye and a target that rides a rail. Each tips over when hit. | 67 | 2 contacts (and 6 local ones), 4 meshes with a material slot each, 7 constraints, 1 audio source |
@@ -82,22 +82,33 @@ receiver tells fire from water. They are not local-only: every viewer's
 client evaluates them itself, which is why nothing is synced. Two people
 can disagree for a moment about a touch that only just reached.
 
-| Touching | Burst | Sound | Sticks as |
+| Touching | What it does to the avatar | Sound | Sticks as |
 | --- | --- | --- | --- |
-| `Fire`, `Hot` | HOT! | sizzle | Toasty (a flame badge, 12 s) after 1.5 s of it |
-| `Freezer`, `Cold` | BRR | frost | Frosty (a snowflake, 12 s) after 1.5 s |
-| `Water`, `Wet` | SPLASH | splash | Soaked (a drop, 8 s) at once |
-| `Wind` | WHOOSH | whoosh | |
-| `DamageBlunt` | BONK | bonk | |
-| `DamageSharp` | POKE! | boing | |
-| `Projectile`, `Damage`, `Weapon` | OUCH | bonk | |
-| `Dye` | SPLAT | splash | |
-| `ConsumableFood`, `ConsumableDrink`, `Consumable` (head) | YUM | collect | |
-| `Brush` (head) | SOFT | chime | |
+| `Fire`, `Hot` | Flares orange, twice, in a second | sizzle | Toasty (warm in colour and flickering, with a flame badge, 12 s) after 1.5 s of it |
+| `Freezer`, `Cold` | Turns towards ice and comes back | frost | Frosty (pale blue, with a snowflake, 12 s) after 1.5 s |
+| `Water`, `Wet` | Goes dark, as wet things do | splash | Soaked (dark, with a drop, 8 s) at once |
+| `Wind` | The word WHOOSH beside the head | whoosh | |
+| `DamageBlunt` | A bright flash, gone in a third of a second | bonk | |
+| `DamageSharp` | A red flash | boing | |
+| `Projectile`, `Damage`, `Weapon` | Blinks red twice | bonk | |
+| `Dye` | A splash of magenta | splash | Dyed (magenta from head to foot, 8 s) at once |
+| `ConsumableFood`, `ConsumableDrink`, `Consumable` (head) | The word YUM | collect | |
+| `Brush` (head) | The word SOFT | chime | |
 
 What sticks, one thing at a time, and each undoes another: water puts a
 toasty avatar out and leaves it soaked, cold puts it out and leaves
-nothing, heat thaws a frosty one and dries a soaked one.
+nothing, heat thaws a frosty one and dries a soaked one, and water
+washes dye off.
+
+**The colour is the avatar's own.** A reaction multiplies the main colour
+of every material on the avatar (`_Color`, on every renderer alike), so
+it needs no shape key and nothing of any particular model: it is the same
+on cass, on the robot and on anything else drawn by the shared toon
+material. Two amounts per channel are kept as animator parameters, one
+for the moment and one for what has stuck, and one layer writes their sum
+less 1, so a flash shows over a lasting tint. Wind, food and a brush would
+move a body or please it, which an avatar of unknown shape cannot be made
+to show; those three keep a word on a burst.
 
 The bursts and badges are signs (`SignMesh` in `net.wirenook.assets`):
 flat artwork in the avatar's own mesh that its own material turns to face
@@ -117,13 +128,14 @@ while its head is out, and each idles in its own way: the flame flickers,
 the fan spins, the glove bounces on its spring. Hold the head against a
 receiver to test it. Choosing a head plays its sound.
 
-**Shots.** Choose one under Shot, and a fist (a trigger pull, on most
-controllers; there is a Fire button in the menu for the rest) fires it, at
-one piece of ammunition a shot:
+**Shots.** A fist fires (grip and trigger, on most controllers; a thumb
+lifted off its rest makes no difference, and there is a Fire button in the
+menu for the rest), at one piece of ammunition a shot. It fires darts
+unless another shot is chosen under Shot:
 
 | Shot | Flight | Carries |
 | --- | --- | --- |
-| Dart | Straight to where a ray from the muzzle lands, within 30 m, in an eighth of a second. It sticks there for five seconds, quivering, with a burst. With nothing in reach it flies out of sight. | `Projectile`, `Damage`, `DamageSharp` |
+| Dart | Straight to where a ray from the muzzle lands, within 30 m, at up to 18 m a second. It sticks there for two and a half seconds, quivering, with a burst. With nothing in reach it flies the whole 30 m and is gone. | `Projectile`, `Damage`, `DamageSharp` |
 | Floater | Straight ahead at two metres a second for twelve metres. It pops against the first surface in its way. | `Projectile`, `Water`, `Wet` |
 | Lob | Up along the aim and down to floor level seven metres out, in 1.4 s. It lands with a thud and lies there. | `Projectile`, `Damage`, `DamageBlunt` |
 
@@ -132,10 +144,33 @@ where the ray hit, on every viewer's own client. The floor the lob lands
 on is the level the wearer stands on, not what is under the landing spot;
 on a slope or a stair it lands in the air or below the ground.
 
-**Ammunition.** The hopper holds six, shown as pips on its back. It takes
-one from anything tagged `Ammunition` that enters it: the pouch on the
-wearer's own right hip, someone else's, or a crate in a world. Dip the
-tool into the pouch.
+A dart used to arrive in an eighth of a second whatever the distance,
+which no contact receiver between the muzzle and the wall ever saw: a
+receiver looks once a frame, and the dart was past in less. The targets
+of this package stand in the open, with nothing for the ray to land on,
+so a dart aimed straight at one went through it unnoticed. At 18 m a
+second a dart moves 0.4 m between looks at 45 frames a second, and its
+sender and a target's receiver are wider than that together. How far it
+has to go is only known as it is fired, and a clip has one length, so the
+range is cut into ten stretches with a clip each; within a stretch a
+nearer surface is reached in the same time, a little more slowly.
+
+**Told without words.** The wearer alone sees a small mark where the shot
+will land (the end of the ray, or the spot on the floor where a lob comes
+down) for as long as there is something to fire. With the hopper empty
+the mark is gone, a pull only clicks, and the pouch at the hip swells and
+shrinks, for everyone to see, until the tool has been dipped in it.
+
+**Ammunition.** The hopper holds six, shown as pips on its back, and
+starts full. It takes one from anything tagged `Ammunition` that enters
+it: the pouch on the wearer's own right hip, someone else's, or a crate in
+a world. Dip the tool into the pouch.
+
+**In the hand.** The handle goes through the fist, from the thumb's side
+down to the little finger's, with the barrel along the knuckles' line of
+sight. A hand grip of `net.wirenook.assets` stands a prop with its top to
+the back of the hand, which suits a torch or a wand and not a handle, so
+the tool is turned a quarter about its barrel inside the grip.
 
 **How a shot flies.** Nothing is simulated. A shot is an object whose
 position is a weighted mix of points that were frozen in the world at the
@@ -461,10 +496,26 @@ adds a Campfire folder to the menu:
 - **Match** puts a lit match in the right hand: `Fire` and `Hot`.
 - **Marshmallow** puts a toasting stick in the left hand. The marshmallow
   toasts in five seconds at the heart of a fire and four times as slowly
-  at its edge, and chimes when it is golden. From then on the same heat
-  burns it: a second check that waits on the first. A head eats it,
-  anybody's, and there is a fresh one on the stick. It is tagged
+  at its edge. From then on the same heat burns it: a second check that
+  waits on the first. Burnt, it is alight, and `Fire` and `Hot` itself:
+  held among the logs it lights the fire as the match does. A head eats
+  it, anybody's, and there is a fresh one on the stick. It is tagged
   `ConsumableFood`.
+
+The two flames that are carried, the match's and the marshmallow's, stand
+straight up whichever way the hand is turned. Each is a part of a held
+model and was modelled standing on it, so it used to lean with the hand:
+a match in a fist burnt sideways. Its bone now takes its rotation, through
+a constraint, from an object that stands with the avatar, which turns and
+never tips.
+
+It is heard as well as seen. A flame held to the logs brings a quiet
+crackle before the fire is seen to have caught, a rush as it catches and
+the full crackle after, which is a recording of a wood fire and not a
+synthesised one; water is a hiss and going out a puff. The marshmallow
+ticks as it first colours, chimes when it is golden, hisses when it has
+gone too far and rushes as it catches fire: each sound falls where the
+marshmallow changes to the eye.
 
 Nothing in it knows the other two are there. Another avatar's lighter
 lights this fire, a world's bucket puts it out, and the fire toasts

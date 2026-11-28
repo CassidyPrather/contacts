@@ -4,6 +4,7 @@ using nadena.dev.modular_avatar.core;
 using UnityEditor;
 using UnityEngine;
 using VRC.Dynamics;
+using VRC.SDK3.Dynamics.Constraint.Components;
 using VRC.SDK3.Dynamics.Contact.Components;
 using Wirenook.Assets;
 using Wirenook.Assets.Editor;
@@ -22,8 +23,12 @@ namespace Wirenook.SkillChecks.Avatar.Editor
     /// - The marshmallow toasts in five seconds at the heart of a fire and
     ///   four times as slowly at its edge. Once it is toasted the same
     ///   heat starts to burn it: the second check waits on the first.
+    /// - Burnt, it is alight, and is Fire and Hot itself: held in the
+    ///   logs it lights the fire as the match does.
     /// - A head eats it, the wearer's or anyone's, and there is a fresh
     ///   one on the stick.
+    /// - The match's flame and the marshmallow's stand straight up
+    ///   whichever way the hand holding them is turned.
     ///
     /// Everything the checks touch is VRChat's standard contact tags, so
     /// another avatar's lighter lights this fire and this fire toasts
@@ -81,6 +86,36 @@ namespace Wirenook.SkillChecks.Avatar.Editor
             sender.localOnly = false;
             sender.collisionTags = tags.ToList();
             return sender;
+        }
+
+        /// <summary>
+        /// Keeps a flame standing straight up whichever way the hand that
+        /// holds it is turned. The flame is a part of a held model and was
+        /// modelled standing on it, so it leaned with the hand: a match held
+        /// in a fist burnt sideways. Its bone now takes its rotation from an
+        /// object that stands with the avatar, which turns but never tips,
+        /// through a constraint; every viewer's client works that out, so
+        /// nothing is synced, and it costs nothing while the flame is
+        /// scaled away.
+        /// </summary>
+        private static void Upright(GameObject root, GameObject model, Transform flame)
+        {
+            // Which way the flame was modelled to stand, as its own bone sees it.
+            var stands = flame.InverseTransformDirection(model.transform.up);
+            // The source carries the whole of the turn, so the constraint needs no
+            // offset: the flame's bone takes the source's rotation as it is, which
+            // is the avatar's heading turned so that the flame's up is the world's.
+            var level = FeaturePrefab.Child(root, "Level " + flame.name);
+            level.transform.localPosition = Vector3.zero;
+            level.transform.localRotation = Quaternion.FromToRotation(stands, Vector3.up);
+            var stand = FeaturePrefab.Ensure<VRCRotationConstraint>(flame.gameObject);
+            stand.ClearSources();
+            stand.AddSource(new VRCConstraintSource { SourceTransform = level.transform, Weight = 1f });
+            stand.RotationAtRest = flame.localEulerAngles;
+            stand.RotationOffset = Vector3.zero;
+            stand.IsActive = true;
+            // Unlocked constraints re-measure their offset instead of moving the object.
+            stand.Locked = true;
         }
 
         private static void Campfire()
@@ -200,6 +235,7 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 var matchModel = FeaturePrefab.Model(matchGrip, Models + "/match.fbx");
                 var match = FeaturePrefab.Bone(matchModel, "Match");
                 var matchFlame = FeaturePrefab.Bone(matchModel, "Match.Flame");
+                Upright(root, matchModel, matchFlame);
                 var strike = FeaturePrefab.Child(match.gameObject, "Light");
                 strike.transform.position = matchFlame.position;
                 Sender(strike, 0.035f, SkillTags.Fire, SkillTags.Hot);
@@ -217,7 +253,9 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 var skewer = FeaturePrefab.Bone(skewerModel, "Skewer");
                 var stages = new[] { "White", "Tan", "Golden", "Dark", "Burnt" }
                     .Select(stage => FeaturePrefab.PathTo(root, FeaturePrefab.Bone(skewerModel, "Skewer." + stage))).ToList();
-                var alightPath = FeaturePrefab.PathTo(root, FeaturePrefab.Bone(skewerModel, "Skewer.Flame"));
+                var alight = FeaturePrefab.Bone(skewerModel, "Skewer.Flame");
+                Upright(root, skewerModel, alight);
+                var alightPath = FeaturePrefab.PathTo(root, alight);
                 var sweet = FeaturePrefab.Child(skewer.gameObject, "Marshmallow");
                 sweet.transform.position = FeaturePrefab.Bone(skewerModel, "Skewer.White").position;
                 Sender(sweet, 0.03f, SkillTags.ConsumableFood);
@@ -225,6 +263,12 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 // breadth from the fire's heart and toasts fastest in it.
                 AvatarSkillCheck.Receiver(FeaturePrefab.Child(sweet, "Warmth"), toasted, 0.25f);
                 AvatarSkillCheck.Receiver(FeaturePrefab.Child(sweet, "Bite"), eaten, 0.07f);
+                // Burnt, it is on fire, and what is on fire lights things: the
+                // logs it is held in, a shield, whatever listens for heat.
+                var aflame = FeaturePrefab.Child(sweet, "Alight");
+                Sender(aflame, 0.05f, SkillTags.Fire, SkillTags.Hot);
+                aflame.SetActive(false);
+                var aflamePath = FeaturePrefab.PathTo(root, aflame.transform);
 
                 WirenookSounds.Source(root);
 
@@ -249,6 +293,9 @@ namespace Wirenook.SkillChecks.Avatar.Editor
 
                 var moments = fx.Layer("Campfire Moments");
                 var cold = moments.State("Cold", Moment("cold", 1f / 60f));
+                // A flame held to it is heard before the fire is seen to have
+                // caught: a quiet crackle that comes and goes with the flame.
+                var taking = moments.State("Taking", Moment("taking", 1f / 60f));
                 var catching = moments.State("Catching", Moment("catching", 0.45f,
                     // Larger than modelled: it sits in the crook of the logs, and only what clears them is seen.
                     sparkSize: Eased((0f, 0f), (0.12f, 1.7f), (0.3f, 1.3f), (0.45f, 0f))));
@@ -257,6 +304,7 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 var fading = moments.State("Fading", Moment("fading", 1f / 60f));
                 var smoking = moments.State("Smoking", Moment("smoking", 1.8f,
                     smokeSize: Eased((0f, 0f), (0.4f, 1f), (1.2f, 1.1f), (1.8f, 0f))));
+                WirenookSounds.PlayOnEnter(taking, hearthSound, "crackle", volume: 0.35f, loop: true);
                 WirenookSounds.PlayOnEnter(catching, hearthSound, "whoosh");
                 WirenookSounds.PlayOnEnter(burning, hearthSound, "crackle", loop: true);
                 WirenookSounds.PlayOnEnter(doused, hearthSound, "sizzle");
@@ -264,6 +312,10 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 WirenookSounds.PlayOnEnter(smoking, hearthSound, "poof");
                 WirenookSounds.StopOnEnter(cold, hearthSound);
                 cold.To(catching).Greater(fire.Progress, 0.999f).IfTrue(FireOut);
+                cold.To(taking).Greater(fire.Progress, 0.04f).IfTrue(FireOut);
+                taking.To(catching).Greater(fire.Progress, 0.999f).IfTrue(FireOut);
+                taking.To(cold).Less(fire.Progress, 0.02f);
+                taking.To(cold).IfFalse(FireOut);
                 catching.To(burning).AfterTime(1f);
                 // Being put out is the contacts asking for it; anything else is dying down.
                 burning.To(doused).Less(fire.Progress, 0.999f).Greater(fire.Drive, 1.5f).Less(fire.Drive, 2.5f);
@@ -302,28 +354,38 @@ namespace Wirenook.SkillChecks.Avatar.Editor
 
                     // Burnt, it is alight.
                     PopToggle.Scale(clip, alightPath, Steps((0f, 0f), (0.995f, 1f), (1f, 1f)));
+                    clip.Active(aflamePath, Steps((0f, 0f), (0.995f, 1f), (1f, 1f)));
                 });
                 var marshmallow = fx.Layer("Marshmallow");
                 var there = marshmallow.State("There", showing).MotionTime(Doneness);
                 var gone = marshmallow.State("Gone", fx.Clip("marshmallow eaten", clip =>
                 {
                     foreach (var stage in stages.Append(alightPath)) PopToggle.Scale(clip, stage, Flat(1f / 60f, 0f));
+                    clip.Active(aflamePath, false);
                 }));
                 WirenookSounds.PlayOnEnter(gone, WirenookSounds.SourceName, "nom");
                 there.To(gone).Greater(eaten.Progress, 0.999f);
                 gone.To(there).Less(eaten.Progress, 0.05f);
 
-                // A note when it is just right, and another when it is too late.
+                // Heard at each turn it takes: a tick as it first colours, a
+                // note when it is just right, a hiss when it has gone too far
+                // and a rush of flame as it catches. They fall where the
+                // marshmallow changes to the eye, so the ear says when to look.
                 var cues = fx.Layer("Marshmallow Cues");
                 var raw = cues.State("Raw");
+                var colouring = cues.State("Colouring");
                 var ready = cues.State("Ready");
+                var dark = cues.State("Dark");
                 var spoilt = cues.State("Spoilt");
+                WirenookSounds.PlayOnEnter(colouring, WirenookSounds.SourceName, "pop-in", volume: 0.6f);
                 WirenookSounds.PlayOnEnter(ready, WirenookSounds.SourceName, "chime");
-                WirenookSounds.PlayOnEnter(spoilt, WirenookSounds.SourceName, "sizzle");
-                raw.To(ready).Greater(Doneness, 0.499f);
-                ready.To(spoilt).Greater(Doneness, 0.994f);
-                ready.To(raw).Less(Doneness, 0.1f);
-                spoilt.To(raw).Less(Doneness, 0.1f);
+                WirenookSounds.PlayOnEnter(dark, WirenookSounds.SourceName, "sizzle");
+                WirenookSounds.PlayOnEnter(spoilt, WirenookSounds.SourceName, "whoosh");
+                raw.To(colouring).Greater(Doneness, 0.199f);
+                colouring.To(ready).Greater(Doneness, 0.499f);
+                ready.To(dark).Greater(Doneness, 0.749f);
+                dark.To(spoilt).Greater(Doneness, 0.994f);
+                foreach (var turned in new[] { colouring, ready, dark, spoilt }) turned.To(raw).Less(Doneness, 0.1f);
 
                 fx.Save();
 
