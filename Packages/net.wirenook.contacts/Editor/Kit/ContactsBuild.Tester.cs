@@ -271,7 +271,8 @@ namespace Wirenook.Contacts.Editor
                 var arc = FeaturePrefab.Child(launch, "Arc");
                 arc.transform.localPosition = new Vector3(0f, 0f, LobReach * 0.55f);
                 var impact = Frozen<VRCPositionConstraint>(FeaturePrefab.Child(root, "Impact"), hit.transform);
-                Sender(FeaturePrefab.Child(impact, "Sender"), 0.15f, ImpactTag);
+                var impactSender = FeaturePrefab.Child(impact, "Sender");
+                Sender(impactSender, 0.15f, ImpactTag);
                 // The floor under the wearer, the lob's reach ahead of the
                 // muzzle: it follows the muzzle sideways and never up or down.
                 var landing = Frozen<VRCPositionConstraint>(FeaturePrefab.Child(root, "Landing"), reach.transform);
@@ -283,10 +284,17 @@ namespace Wirenook.Contacts.Editor
                 var lob = Flies(FeaturePrefab.Find(shots, "Shot.Lob"), launch.transform, arc.transform, landing.transform);
                 var burst = Flies(FeaturePrefab.Find(shots, "Shot.Impact"), impact.transform, landing.transform);
                 // Wider than the dart: it is what a target has to catch in a single frame.
-                Sender(FeaturePrefab.Child(dart.gameObject, "Sender"), 0.08f, Tags.Projectile, Tags.Damage, Tags.DamageSharp);
-                Sender(FeaturePrefab.Child(floater.gameObject, "Sender"), 0.1f, Tags.Projectile, Tags.Water, Tags.Wet);
-                Sender(FeaturePrefab.Child(lob.gameObject, "Sender"), 0.17f, Tags.Projectile, Tags.Damage, Tags.DamageBlunt);
-                var near = FeaturePrefab.Ensure<VRCContactReceiver>(FeaturePrefab.Child(floater.gameObject, "Arrived"));
+                // Each of these is live only while its shot flies (ShotLayer):
+                // a shot at rest is scaled to nothing at the muzzle, and a
+                // sender scaled to nothing still touches as a point.
+                var dartSender = FeaturePrefab.Child(dart.gameObject, "Sender");
+                var floaterSender = FeaturePrefab.Child(floater.gameObject, "Sender");
+                var lobSender = FeaturePrefab.Child(lob.gameObject, "Sender");
+                Sender(dartSender, 0.08f, Tags.Projectile, Tags.Damage, Tags.DamageSharp);
+                Sender(floaterSender, 0.1f, Tags.Projectile, Tags.Water, Tags.Wet);
+                Sender(lobSender, 0.17f, Tags.Projectile, Tags.Damage, Tags.DamageBlunt);
+                var arrived = FeaturePrefab.Child(floater.gameObject, "Arrived");
+                var near = FeaturePrefab.Ensure<VRCContactReceiver>(arrived);
                 near.shapeType = ContactBase.ShapeType.Sphere;
                 near.radius = 0.12f;
                 near.localOnly = false;
@@ -320,10 +328,14 @@ namespace Wirenook.Contacts.Editor
                     clip.Constant(rayPath, typeof(VRCRaycast), "m_Enabled", phase == "on" ? 1f : 0f);
                 });
 
+                // The hopper and the pouch feel and give ammunition only while the tool is out.
+                ContactsWhile(fx, root, "Tester Contacts", TesterOut, hopper, rounds);
                 HeadLayer(fx, root, heads, senders, dialPath);
                 AmmoLayers(fx, root, pips, placePath);
                 TriggerLayer(fx);
-                ShotLayer(fx, root, launch, impact, landing, dart, floater, lob, burst, flashPath);
+                foreach (var resting in new[] { dartSender, floaterSender, lobSender, impactSender, arrived }) resting.SetActive(false);
+                ShotLayer(fx, root, launch, impact, landing, dart, floater, lob, burst, flashPath,
+                    new[] { dartSender, floaterSender, lobSender, impactSender, arrived }.Select(holder => FeaturePrefab.PathTo(root, holder.transform)).ToArray());
                 fx.Save();
 
                 FeaturePrefab.Merge(root, fx.Controller);
@@ -553,7 +565,7 @@ namespace Wirenook.Contacts.Editor
         /// weights.
         /// </summary>
         private static void ShotLayer(ControllerBuilder fx, GameObject root, GameObject launch, GameObject impact, GameObject landing,
-            Transform dart, Transform floater, Transform lob, Transform burst, string flashPath)
+            Transform dart, Transform floater, Transform lob, Transform burst, string flashPath, string[] contacts)
         {
             var launchPath = FeaturePrefab.PathTo(root, launch.transform);
             var impactPath = FeaturePrefab.PathTo(root, impact.transform);
@@ -582,6 +594,11 @@ namespace Wirenook.Contacts.Editor
                 Weights(clip, burstPath, Flat(seconds, flight.BurstOnFloor ? 1f : 0f));
                 if (flight.DartWobble != null) clip.Curve(dartPath, typeof(Transform), "localEulerAnglesRaw.x", flight.DartWobble);
                 if (flight.LobSpin != null) clip.Curve(lobPath, typeof(Transform), "localEulerAnglesRaw.x", flight.LobSpin);
+                // A shot's contacts are live while it flies, and the floater's
+                // arrival (the impact's sender, the floater's receiver) while
+                // the floater does; otherwise they are off.
+                var live = new[] { flight.Dart != null, flight.Floater != null, flight.Lob != null, flight.Floater != null, flight.Floater != null };
+                for (var i = 0; i < contacts.Length; i++) clip.Curve(contacts[i], typeof(GameObject), "m_IsActive", Flat(seconds, live[i] ? 1f : 0f));
                 if (loop) clip.Loop();
             });
 

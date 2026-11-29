@@ -73,6 +73,12 @@ The audio sources are marked as shareable, so an avatar built with
 `net.wirenook.assets` carries one for the reactions, the tester and the
 shield together; the range keeps its own, because it stands in the world.
 
+**Put away is off.** While the tester, the shield or the targets are put
+away, every contact on them is switched off, not just shrunk: a contact
+scaled to nothing is a point, and a point inside someone's receiver still
+touches it. The tester's shots, likewise, carry their tags only while they
+fly. The reactions have no switch; they are always on.
+
 ### Reactions
 
 Two receivers do all of it, a capsule round the body and a ball at the

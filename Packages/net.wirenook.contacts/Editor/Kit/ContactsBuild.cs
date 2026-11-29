@@ -144,5 +144,76 @@ namespace Wirenook.Contacts.Editor
         }
 
         private static AnimationCurve Flat(float seconds, float value) => AnimationCurve.Constant(0f, seconds, value);
+
+        /// <summary>
+        /// A layer that keeps contacts switched off while their prop is put
+        /// away, and on while it is out. Scaling a prop to nothing does not
+        /// do it: a contact scaled to nothing is a point, and a point inside
+        /// someone's receiver still touches it. The objects rest switched
+        /// off in the prefab too, for a viewer whose client has not run the
+        /// animator yet.
+        /// </summary>
+        private static void ContactsWhile(ControllerBuilder fx, GameObject root, string name, string parameter, params GameObject[] holders)
+        {
+            var paths = holders.Select(holder => FeaturePrefab.PathTo(root, holder.transform)).ToList();
+            foreach (var holder in holders) holder.SetActive(false);
+            AnimationClip Clip(bool on) => fx.Clip(name.ToLowerInvariant() + (on ? " on" : " off"), clip =>
+            {
+                foreach (var path in paths) clip.Curve(path, typeof(GameObject), "m_IsActive", Flat(1f / 60f, on ? 1f : 0f));
+            });
+
+            var layer = fx.Layer(name);
+            var off = layer.State("Off", Clip(false));
+            var live = layer.State("On", Clip(true));
+            off.To(live).IfTrue(parameter);
+            live.To(off).IfFalse(parameter);
+        }
+
+        /// <summary>
+        /// Every contact of the tester, the shield and the targets that
+        /// carries one of the trait tags rests switched off in its prefab,
+        /// and an animator of the prefab's own switches it. Throws with what
+        /// is wrong. The reactions are always on: they are the avatar's own
+        /// body. Contacts on tags of their own (world-sync's, which measure
+        /// where the targets were set down) are not anyone else's business.
+        /// </summary>
+        public static void CheckGated()
+        {
+            var traits = new HashSet<string>(typeof(Tags).GetFields().Select(field => (string)field.GetValue(null)));
+            var problems = new List<string>();
+            foreach (var prefab in new[] { TesterPrefab, ShieldPrefab, RangePrefab })
+            {
+                var root = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
+                if (root == null)
+                {
+                    problems.Add(prefab + " is missing");
+                    continue;
+                }
+
+                var animated = new HashSet<string>();
+                foreach (var merge in root.GetComponentsInChildren<ModularAvatarMergeAnimator>(true))
+                {
+                    if (merge.animator == null) continue;
+                    foreach (var clip in merge.animator.animationClips)
+                    {
+                        foreach (var binding in AnimationUtility.GetCurveBindings(clip))
+                            if (binding.type == typeof(GameObject) && binding.propertyName == "m_IsActive") animated.Add(binding.path);
+                    }
+                }
+
+                foreach (var contact in root.GetComponentsInChildren<ContactBase>(true).Where(contact => contact.collisionTags.Any(traits.Contains)))
+                {
+                    var path = FeaturePrefab.PathTo(root, contact.transform);
+                    // Switched off by itself or by the object it hangs from, which the animator switches.
+                    var switched = contact.transform;
+                    while (switched != root.transform && !animated.Contains(FeaturePrefab.PathTo(root, switched))) switched = switched.parent;
+                    if (switched == root.transform) problems.Add(prefab + ": " + path + " is never switched by the animator");
+                    else if (switched.gameObject.activeSelf) problems.Add(prefab + ": " + path + " rests switched on");
+                }
+            }
+
+            if (problems.Count > 0) throw new System.InvalidOperationException("[contacts] " + string.Join("\n", problems));
+            Debug.Log("[contacts] Every contact of the tester, the shield and the targets rests off and is switched by its animator.");
+        }
     }
 }

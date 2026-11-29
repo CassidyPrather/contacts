@@ -79,7 +79,8 @@ namespace Wirenook.Contacts.Editor
                 var clonkPath = FeaturePrefab.PathTo(root, FeaturePrefab.Bone(model, "Shield.Clonk"));
 
                 // On the handle's bone at the middle of the face: there while
-                // the shield is out, even when its disc has burnt away.
+                // the shield is out, even when its disc has burnt away, and
+                // switched off while it is put away.
                 var face = FeaturePrefab.Child(body.gameObject, "Face");
                 face.transform.position = disc.position;
                 Sender(face, 0.27f, Tags.Shield);
@@ -128,6 +129,8 @@ namespace Wirenook.Contacts.Editor
                         PopToggle.Scale(clip, discPath, discScale ?? Flat(seconds, 1f));
                         PopToggle.Scale(clip, ashPath, ashScale ?? Flat(seconds, 0f));
                     });
+
+                ContactsWhile(fx, root, "Shield Contacts", ShieldOut, face);
 
                 var layer = fx.Layer("Shield Burn");
                 var stages = new List<StateBuilder>();
@@ -219,8 +222,10 @@ namespace Wirenook.Contacts.Editor
                 var moverPop = FeaturePrefab.Find(model, "Range.MoverPop");
 
                 // Each target's receiver sits at the middle of its face, which is where the model has its burst.
-                Target(FeaturePrefab.Child(still.gameObject, "Bullseye"), stillPop.position, 0.2f, RangeStill);
-                Target(FeaturePrefab.Child(mover.gameObject, "Bullseye"), moverPop.position, 0.15f, RangeMover);
+                var stillEye = FeaturePrefab.Child(still.gameObject, "Bullseye");
+                var moverEye = FeaturePrefab.Child(mover.gameObject, "Bullseye");
+                Target(stillEye, stillPop.position, 0.2f, RangeStill);
+                Target(moverEye, moverPop.position, 0.15f, RangeMover);
                 // The mover does without its burst: a mesh of its own is a
                 // material slot of its own, and with it an avatar that carries
                 // everything else in this package is one slot past Medium. It
@@ -234,6 +239,8 @@ namespace Wirenook.Contacts.Editor
                 var fx = ControllerBuilder.Rebuild(Generated + "/range-fx.controller");
                 fx.Bool(RangeStill).Bool(RangeMover);
                 rig.DropLayers(fx, "Target Range", RangeOut, FeaturePrefab.PathTo(root, stand));
+                // Put away, the targets neither tip nor ping.
+                ContactsWhile(fx, root, "Range Contacts", RangeOut, stillEye, moverEye);
 
                 Tips(fx, "Range Still", RangeStill, FeaturePrefab.PathTo(root, still), FeaturePrefab.PathTo(root, stillPop), sound);
                 Tips(fx, "Range Mover", RangeMover, FeaturePrefab.PathTo(root, mover), null, sound);
