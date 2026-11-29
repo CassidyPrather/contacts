@@ -235,6 +235,7 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 var matchModel = FeaturePrefab.Model(matchGrip, Models + "/match.fbx");
                 var match = FeaturePrefab.Bone(matchModel, "Match");
                 var matchFlame = FeaturePrefab.Bone(matchModel, "Match.Flame");
+                var matchFlameUp = matchFlame.InverseTransformDirection(matchModel.transform.up);
                 Upright(root, matchModel, matchFlame);
                 var strike = FeaturePrefab.Child(match.gameObject, "Light");
                 strike.transform.position = matchFlame.position;
@@ -254,6 +255,7 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 var stages = new[] { "White", "Tan", "Golden", "Dark", "Burnt" }
                     .Select(stage => FeaturePrefab.PathTo(root, FeaturePrefab.Bone(skewerModel, "Skewer." + stage))).ToList();
                 var alight = FeaturePrefab.Bone(skewerModel, "Skewer.Flame");
+                var alightUp = alight.InverseTransformDirection(skewerModel.transform.up);
                 Upright(root, skewerModel, alight);
                 var alightPath = FeaturePrefab.PathTo(root, alight);
                 var sweet = FeaturePrefab.Child(skewer.gameObject, "Marshmallow");
@@ -279,6 +281,10 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                 rig.DropLayers(fx, "Campfire", FireOut, hearthPath);
                 PopToggle.Layer(fx, "Campfire Match", MatchOut, FeaturePrefab.PathTo(root, match));
                 PopToggle.Layer(fx, "Campfire Skewer", SkewerOut, FeaturePrefab.PathTo(root, skewer));
+
+                // The match's flame never holds still; it is out of sight with the match.
+                fx.Layer("Campfire Match Flame").State("Flickering",
+                    fx.Clip("match flame flickering", clip => Flicker.Add(clip, FeaturePrefab.PathTo(root, matchFlame), seed: 1, up: matchFlameUp)));
 
                 foreach (var check in new[] { fire, eaten, toasted, burnt }) AvatarSkillCheck.Layers(fx, check);
 
@@ -352,20 +358,29 @@ namespace Wirenook.SkillChecks.Avatar.Editor
                         PopToggle.Scale(clip, stages[stage], Steps(keys.ToArray()));
                     }
 
-                    // Burnt, it is alight.
-                    PopToggle.Scale(clip, alightPath, Steps((0f, 0f), (0.995f, 1f), (1f, 1f)));
+                    // Burnt, it is alight (its flame is the next layer's).
                     clip.Active(aflamePath, Steps((0f, 0f), (0.995f, 1f), (1f, 1f)));
                 });
                 var marshmallow = fx.Layer("Marshmallow");
                 var there = marshmallow.State("There", showing).MotionTime(Doneness);
                 var gone = marshmallow.State("Gone", fx.Clip("marshmallow eaten", clip =>
                 {
-                    foreach (var stage in stages.Append(alightPath)) PopToggle.Scale(clip, stage, Flat(1f / 60f, 0f));
+                    foreach (var stage in stages) PopToggle.Scale(clip, stage, Flat(1f / 60f, 0f));
                     clip.Active(aflamePath, false);
                 }));
                 WirenookSounds.PlayOnEnter(gone, WirenookSounds.SourceName, "nom");
                 there.To(gone).Greater(eaten.Progress, 0.999f);
                 gone.To(there).Less(eaten.Progress, 0.05f);
+
+                // Burnt, it burns, and the flame never holds still. Its own
+                // layer, because the layer above plays by how done it is
+                // and cannot loop.
+                var flameLayer = fx.Layer("Marshmallow Flame");
+                var outFlame = flameLayer.State("Out", fx.Clip("marshmallow flame out", clip => PopToggle.Scale(clip, alightPath, Flat(1f / 60f, 0f))));
+                var inFlame = flameLayer.State("Burning", fx.Clip("marshmallow flame burning", clip => Flicker.Add(clip, alightPath, seed: 2, up: alightUp)));
+                outFlame.To(inFlame).Greater(Doneness, 0.994f).Less(eaten.Progress, 0.999f);
+                inFlame.To(outFlame).Less(Doneness, 0.994f);
+                inFlame.To(outFlame).Greater(eaten.Progress, 0.999f);
 
                 // Heard at each turn it takes: a tick as it first colours, a
                 // note when it is just right, a hiss when it has gone too far

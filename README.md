@@ -511,8 +511,9 @@ never tips.
 
 It is heard as well as seen. A flame held to the logs brings a quiet
 crackle before the fire is seen to have caught, a rush as it catches and
-the full crackle after, which is a recording of a wood fire and not a
-synthesised one; water is a hiss and going out a puff. The marshmallow
+the full crackle after, which is a recording of a wood fire; water is a
+hiss and going out a puff. Like every shared sound, these are cut from
+CC0 recordings (see net.wirenook.assets). The marshmallow
 ticks as it first colours, chimes when it is golden, hisses when it has
 gone too far and rushes as it catches fire: each sound falls where the
 marshmallow changes to the eye.
