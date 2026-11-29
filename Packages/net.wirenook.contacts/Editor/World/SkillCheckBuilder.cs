@@ -17,6 +17,8 @@ namespace Wirenook.SkillChecks.Editor
     ///     SkillCheck fire = SkillCheckBuilder.Check(campfire, spec);
     ///
     /// and shapes the receiver that comes back on <c>fire.receiver</c> (a sphere of radius 0.5 until told otherwise).
+    /// A check with <see cref="CheckSpec.WorldOnlyTags"/> has a second receiver on the same object
+    /// (see <see cref="Receivers"/>), and both want the same shape.
     /// </summary>
     public static class SkillCheckBuilder
     {
@@ -57,29 +59,45 @@ namespace Wirenook.SkillChecks.Editor
             if (compiled.ContactTags.Length > ContactBase.MAX_COLLISION_TAGS)
                 throw new ArgumentException($"{target.name}: a contact receiver carries at most {ContactBase.MAX_COLLISION_TAGS} tags");
 
-            VRCContactReceiver receiver = target.GetComponent<VRCContactReceiver>();
-            if (compiled.ContactTags.Length > 0)
+            // One receiver for the tags heard from anything and, if the check has any, a second
+            // for the tags heard only from the world's own senders (a receiver filters by where a
+            // contact comes from, not by tag). Both sit on the check's object, so the check hears
+            // both; the same shape is given to each. No tags at all: moved by signals alone, and
+            // nothing for a contact to do here.
+            var wanted = new List<(string[] tags, DynamicsUsageFlags from)>();
+            if (compiled.SharedContactTags.Length > 0) wanted.Add((compiled.SharedContactTags, DynamicsUsageFlags.Everything));
+            if (compiled.WorldContactTags.Length > 0) wanted.Add((compiled.WorldContactTags, DynamicsUsageFlags.World));
+
+            var receivers = new List<VRCContactReceiver>(target.GetComponents<VRCContactReceiver>());
+            while (receivers.Count > wanted.Count)
             {
-                bool made = receiver == null;
-                if (made) receiver = target.AddComponent<VRCContactReceiver>();
+                UnityEngine.Object.DestroyImmediate(receivers[receivers.Count - 1]);
+                receivers.RemoveAt(receivers.Count - 1);
+            }
+
+            VRCContactReceiver receiver = null;
+            for (int i = 0; i < wanted.Count; i++)
+            {
+                bool made = i >= receivers.Count;
+                VRCContactReceiver one = made ? target.AddComponent<VRCContactReceiver>() : receivers[i];
                 if (made)
                 {
-                    receiver.shapeType = ContactBase.ShapeType.Sphere;
-                    receiver.radius = 0.5f;
+                    VRCContactReceiver first = i > 0 ? receivers[0] : null;
+                    one.shapeType = first != null ? first.shapeType : ContactBase.ShapeType.Sphere;
+                    one.radius = first != null ? first.radius : 0.5f;
+                    if (first != null) one.position = first.position;
+                    receivers.Add(one);
                 }
-                receiver.collisionTags = new List<string>(compiled.ContactTags);
-                receiver.contentTypes = DynamicsUsageFlags.Everything;
-                receiver.allowSelf = true;
-                receiver.allowOthers = true;
-                receiver.localOnly = false;
-                receiver.receiverType = ContactReceiver.ReceiverType.Constant;
-                EditorUtility.SetDirty(receiver);
-            }
-            else if (receiver != null)
-            {
-                // Moved by signals alone: nothing for a contact to do here.
-                UnityEngine.Object.DestroyImmediate(receiver);
-                receiver = null;
+                one.collisionTags = new List<string>(wanted[i].tags);
+                one.contentTypes = wanted[i].from;
+                one.allowSelf = true;
+                one.allowOthers = true;
+                one.localOnly = false;
+                one.receiverType = ContactReceiver.ReceiverType.Constant;
+                EditorUtility.SetDirty(one);
+                // Proximity is measured on the world's receiver where there is one: the tools a
+                // check measures nearness to are the world's.
+                if (receiver == null || wanted[i].from == DynamicsUsageFlags.World) receiver = one;
             }
 
             SkillCheck check = UdonPrograms.Behaviour<SkillCheck>(target);
@@ -107,6 +125,12 @@ namespace Wirenook.SkillChecks.Editor
             if (check.listeners == null) check.listeners = new UdonSharp.UdonSharpBehaviour[0];
             UdonPrograms.Apply(check);
             return check;
+        }
+
+        /// <summary>Every contact receiver of a check: one, or two when some of its tags are heard from the world only.</summary>
+        public static VRCContactReceiver[] Receivers(SkillCheck check)
+        {
+            return check.GetComponents<VRCContactReceiver>();
         }
 
         /// <summary>The limits and the offer of a loadout, written into the badge every player gets a copy of.</summary>

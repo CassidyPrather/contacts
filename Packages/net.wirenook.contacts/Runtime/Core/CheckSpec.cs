@@ -88,6 +88,14 @@ namespace Wirenook.SkillChecks
         /// <summary>A contact entering with one of these resets the check outright. In both lists: a toggle.</summary>
         public string[] ResetTags = new string[0];
 
+        /// <summary>
+        /// Tags the check hears only from senders that are part of a world, never from an
+        /// avatar's: a puzzle that wants the world's own torch, not a tester an avatar carries.
+        /// The world builder gives such a check a second receiver that takes world contacts only.
+        /// Tags not listed are heard from everything, as before.
+        /// </summary>
+        public string[] WorldOnlyTags = new string[0];
+
         /// <summary>Other checks whose progress counts as a tag while it is in a range.</summary>
         public readonly List<SignalSpec> Signals = new List<SignalSpec>();
 
@@ -200,6 +208,15 @@ namespace Wirenook.SkillChecks
                 if (!tag.StartsWith(SkillTags.SignalPrefix, StringComparison.Ordinal)) contactTags.Add(tag);
             }
             compiled.ContactTags = contactTags.ToArray();
+            var worldOnly = new List<string>();
+            foreach (string tag in WorldOnlyTags ?? new string[0])
+            {
+                if (string.IsNullOrEmpty(tag)) throw new ArgumentException("an empty tag");
+                // A world-only tag the check never names has no receiver to go on.
+                if (contactTags.Contains(tag) && !worldOnly.Contains(tag)) worldOnly.Add(tag);
+            }
+            compiled.WorldContactTags = worldOnly.ToArray();
+            compiled.SharedContactTags = contactTags.FindAll(tag => !worldOnly.Contains(tag)).ToArray();
 
             foreach (TagGroup group in Groups)
             {
@@ -221,8 +238,14 @@ namespace Wirenook.SkillChecks
         /// <summary>The tag table. Bit i of every mask stands for Tags[i]. Signals are in it too.</summary>
         public string[] Tags;
 
-        /// <summary>The table without signals: the collision tags the contact receiver must carry.</summary>
+        /// <summary>The table without signals: every collision tag the check's receivers carry between them.</summary>
         public string[] ContactTags;
+
+        /// <summary>Of <see cref="ContactTags"/>, those heard from anything: the receiver that takes every contact carries these.</summary>
+        public string[] SharedContactTags;
+
+        /// <summary>Of <see cref="ContactTags"/>, those heard only from a world's own senders (<see cref="CheckSpec.WorldOnlyTags"/>).</summary>
+        public string[] WorldContactTags;
 
         public int[] GroupMasks;
         public int[] GroupNeeds;

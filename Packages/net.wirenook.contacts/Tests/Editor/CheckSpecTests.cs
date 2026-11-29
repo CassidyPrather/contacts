@@ -332,6 +332,56 @@ namespace Wirenook.SkillChecks.Tests
             Assert.AreSame(signal, spec.Signals[0]);
         }
 
+        [Test]
+        public void WithoutWorldOnlyTagsEveryContactTagIsHeardFromAnything()
+        {
+            var spec = new CheckSpec().Need(TagGroup.AnyOf(SkillTags.Fire, SkillTags.Hot));
+            spec.CompleteTags = new[] { SkillTags.GameMaster };
+
+            CompiledCheck compiled = spec.Compile();
+
+            CollectionAssert.AreEqual(compiled.ContactTags, compiled.SharedContactTags);
+            CollectionAssert.IsEmpty(compiled.WorldContactTags);
+        }
+
+        [Test]
+        public void WorldOnlyTagsAreSplitFromTheRest()
+        {
+            var spec = new CheckSpec().Need(TagGroup.AnyOf(SkillTags.Fire, SkillTags.Hot));
+            spec.CancelTags = new[] { SkillTags.Water };
+            spec.CompleteTags = new[] { SkillTags.GameMaster };
+            spec.WorldOnlyTags = new[] { SkillTags.Fire, SkillTags.Hot, SkillTags.Water, SkillTags.Cold };
+
+            CompiledCheck compiled = spec.Compile();
+
+            CollectionAssert.AreEqual(new[] { SkillTags.Fire, SkillTags.Hot, SkillTags.Water }, compiled.WorldContactTags,
+                "a world-only tag the check never names (Cold) is left out");
+            CollectionAssert.AreEqual(new[] { SkillTags.GameMaster }, compiled.SharedContactTags);
+            CollectionAssert.AreEquivalent(compiled.ContactTags, new[] { SkillTags.Fire, SkillTags.Hot, SkillTags.Water, SkillTags.GameMaster },
+                "the masks still name every tag, wherever it is heard from");
+        }
+
+        [Test]
+        public void ACheckMayHearOnlyTheWorld()
+        {
+            var spec = new CheckSpec().Need(TagGroup.AnyOf(SkillTags.Technician));
+            spec.WorldOnlyTags = new[] { SkillTags.Technician };
+
+            CompiledCheck compiled = spec.Compile();
+
+            CollectionAssert.IsEmpty(compiled.SharedContactTags);
+            CollectionAssert.AreEqual(new[] { SkillTags.Technician }, compiled.WorldContactTags);
+        }
+
+        [Test]
+        public void AnEmptyWorldOnlyTagIsRefused()
+        {
+            var spec = new CheckSpec().Need(TagGroup.AnyOf(SkillTags.Fire));
+            spec.WorldOnlyTags = new[] { "" };
+
+            Assert.Throws<ArgumentException>(() => spec.Compile());
+        }
+
         // ---- Durations ----
 
         [Test]

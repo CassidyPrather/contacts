@@ -276,6 +276,14 @@ the check outright; with a `ResetTags` tag it resets it. A tag in both lists
 is a toggle: it completes a check that is not complete and resets one that
 is. Master tags do not count towards groups.
 
+**World-only tags** (`WorldOnlyTags`, in a world only) are heard from the
+world's own senders and never from an avatar's: a puzzle that wants the
+world's torch is not solved by a tester an avatar carries. The builder gives
+such a check a second contact receiver, on the same object, that takes world
+contacts only (`DynamicsUsageFlags.World`); every other tag stays on the
+first, which hears everything. Left empty, a check has one receiver, as
+before.
+
 **Signals** let one check feed another: a name starting with `@` in a
 group stands for another check's progress being in a range
 (`SignalSpec.WhenComplete("@lit")`, `new SignalSpec("@band", 0.55f, 0.8f)`).

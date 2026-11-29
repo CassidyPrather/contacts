@@ -1,7 +1,7 @@
 {
   "name": "net.wirenook.contacts",
   "displayName": "Wirenook Contacts",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "unity": "2022.3",
   "description": "VRChat contacts, put to use. A kit for avatars on the standard contact tags (reactions, a tester that emits each of them and launches things, a shield that burns, targets to set down), and skill checks for worlds and avatars: something with the right tags touches a thing for long enough and it happens.",
   "author": {
